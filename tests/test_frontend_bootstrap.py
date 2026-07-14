@@ -5,14 +5,15 @@ from pathlib import Path
 INDEX_HTML = Path(__file__).resolve().parents[1] / "src" / "web" / "templates" / "index.html"
 
 
-def test_media_gallery_refs_are_initialized_before_watcher():
-    """The root Vue setup must not touch media gallery refs before their const declarations."""
+def test_media_gallery_refs_are_initialized_before_first_setup_use():
+    """The root Vue setup must not touch the gallery state while it is in its TDZ."""
     html = INDEX_HTML.read_text(encoding="utf-8")
+    setup = html[html.index("setup() {") :]
 
-    state_index = html.index("const showMediaGallery = ref(false)")
-    watcher_index = html.index("watch(showMediaGallery")
+    state_index = setup.index("const showMediaGallery = ref(false)")
+    first_use_index = setup.index("showMediaGallery")
 
-    assert state_index < watcher_index
+    assert first_use_index == state_index + len("const ")
 
 
 def test_media_gallery_close_reconnects_message_observer():
